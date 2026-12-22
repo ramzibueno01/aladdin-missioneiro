@@ -523,6 +523,21 @@
     else box.appendChild(linhaResumo("Retirada", "no local"));
     if (dados.quando) box.appendChild(linhaResumo("Data/horário desejado", dados.quando));
     box.appendChild(linhaResumo("Pagamento", dados.pagamento));
+    if (dados.pagamento === "Pix") {
+      var pix = document.createElement("div");
+      pix.style.cssText = "margin-top:14px;padding:16px;border:1px solid #c9962e;border-radius:14px;text-align:center";
+      pix.innerHTML = "<div style='font-weight:700'>Pagamento via Pix</div>"
+        + "<div style='margin:6px 0'>Chave Pix (celular):</div>"
+        + "<div style='font-size:26px;font-weight:800;letter-spacing:1px'>55981152517</div>"
+        + "<button type='button' id='copiar-pix' style='margin-top:10px;padding:12px 22px;border:0;border-radius:12px;background:#2e8b57;color:#fff;font-weight:700'>Copiar chave Pix</button>"
+        + "<div style='margin-top:8px;font-size:14px'>Depois de pagar, envie o comprovante para confirmarmos.</div>";
+      box.appendChild(pix);
+      var bp = pix.querySelector("#copiar-pix");
+      bp.addEventListener("click", function(){
+        if (navigator.clipboard) navigator.clipboard.writeText("55981152517");
+        bp.textContent = "Chave copiada!";
+      });
+    }
     if (dados.obs) box.appendChild(linhaResumo("Observação", dados.obs));
     var t = linhaResumo("Total", brl(dados.total));
     t.className = "row total";
