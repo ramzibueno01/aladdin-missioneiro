@@ -638,8 +638,8 @@
         try{
           var pedidoApp = {
             id: "p" + Date.now(),
-            nome: nome, telefone: telefone, itens: itensTxt, total: fmt(total),
-            entrega: entrega, endereco: endereco, quando: quandoTxt,
+            nome: nome, telefone: telefone, itens: itensTexto.join("\n"), total: brl(total()),
+            entrega: modo, endereco: (modo === "Entrega" ? endereco : ""), quando: quando,
             pagamento: pagamento, obs: obs
           };
           var urlCanal = "https://script.google.com/macros/s/AKfycbyTFmQdsJfYKG5n7ZOqkFu4ksTnsExW0sfx-BLKeKFuAQMrKhz7rmcgYIX5vgiCodC3/exec";
