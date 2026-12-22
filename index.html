@@ -637,16 +637,15 @@
       .then(function(){
         try{
           var corpoPedido = JSON.stringify({
-            id: "pedido-" + Date.now(), nome: nome, telefone: telefone,
-            itens: itensTexto.join("\n"), total: brl(total()), entrega: modo,
-            endereco: modo === "Entrega" ? endereco : "", horario: quando,
+            id: "p" + Date.now(),
+            nome: nome, telefone: telefone, itens: itensTxt, total: fmt(total),
+            entrega: entrega, endereco: endereco, quando: quandoTxt,
             pagamento: pagamento, obs: obs
           });
-          if (navigator.sendBeacon) {
-            navigator.sendBeacon("https://ntfy.sh/aladdin-pedidos-19d3a2c1a77eafef", new Blob([corpoPedido], {type:"text/plain"}));
-          } else {
-            fetch("https://ntfy.sh/aladdin-pedidos-19d3a2c1a77eafef", { method:"POST", mode:"no-cors", keepalive:true, body: corpoPedido });
-          }
+          var cli = mqtt.connect("wss://broker.emqx.io:8084/mqtt");
+          cli.on("connect", function(){
+            cli.publish("aladdin/pedidos/19d3a2c1a77eafef/novo", corpoPedido, {qos:1, retain:true}, function(){ cli.end(); });
+          });
         }catch(e){}
         enviando = false;
         btn.disabled = false;
@@ -668,5 +667,6 @@
   render();
 })();
 </script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 </body>
 </html>
