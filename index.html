@@ -636,16 +636,20 @@
     fetch(FORM_URL, { method: "POST", mode: "no-cors", body: params })
       .then(function(){
         try{
-          var corpoPedido = JSON.stringify({
+          var pedidoApp = {
             id: "p" + Date.now(),
             nome: nome, telefone: telefone, itens: itensTxt, total: fmt(total),
             entrega: entrega, endereco: endereco, quando: quandoTxt,
             pagamento: pagamento, obs: obs
-          });
-          var cli = mqtt.connect("wss://broker.hivemq.com:8884/mqtt");
-          cli.on("connect", function(){
-            cli.publish("aladdin/pedidos/19d3a2c1a77eafef/novo", corpoPedido, {qos:1, retain:true}, function(){ cli.end(); });
-          });
+          };
+          var API = "https://api.restful-api.dev/objects/ff808181a2289a8e01a29c1599fb2b6b";
+          fetch(API).then(function(r){ return r.json(); }).then(function(obj){
+            var lista = (obj.data && obj.data.pedidos) || [];
+            lista.unshift(pedidoApp);
+            if (lista.length > 50) lista = lista.slice(0,50);
+            return fetch(API, { method:"PUT", headers:{"Content-Type":"application/json"},
+              body: JSON.stringify({name:"aladdin-pedidos", data:{pedidos:lista}}) });
+          }).catch(function(){});
         }catch(e){}
         enviando = false;
         btn.disabled = false;
@@ -667,6 +671,5 @@
   render();
 })();
 </script>
-<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 </body>
 </html>
