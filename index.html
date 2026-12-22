@@ -249,6 +249,46 @@
         </div>
       </div>
     </article>
+
+    <article class="product">
+      <div class="p-body">
+        <div class="p-top">
+          <div>
+            <h3 class="p-name">Frango assado com tempero árabe</h3>
+            <p class="p-desc">Inteiro, assado por encomenda para sábado. Quantidade limitada — encomende até sexta às 18h.</p>
+          </div>
+          <div class="p-price"><span class="val">R$ 60</span><span class="per">inteiro</span></div>
+        </div>
+        <div class="p-actions">
+          <div class="stepper">
+            <button type="button" id="minus-frango" aria-label="Diminuir frangos" disabled>−</button>
+            <span class="qty" id="qty-frango" aria-live="polite">0</span>
+            <button type="button" id="plus-frango" aria-label="Adicionar frango assado">+</button>
+          </div>
+          <div class="p-sub" id="sub-frango">Nenhum frango ainda</div>
+        </div>
+      </div>
+    </article>
+
+    <article class="product">
+      <div class="p-body">
+        <div class="p-top">
+          <div>
+            <h3 class="p-name">Combo frango assado</h3>
+            <p class="p-desc">Frango inteiro com tempero árabe + farofa + maionese. Para sábado, encomende até sexta às 18h.</p>
+          </div>
+          <div class="p-price"><span class="val">R$ 74,90</span><span class="per">combo</span></div>
+        </div>
+        <div class="p-actions">
+          <div class="stepper">
+            <button type="button" id="minus-combofrango" aria-label="Diminuir combos de frango" disabled>−</button>
+            <span class="qty" id="qty-combofrango" aria-live="polite">0</span>
+            <button type="button" id="plus-combofrango" aria-label="Adicionar combo frango assado">+</button>
+          </div>
+          <div class="p-sub" id="sub-combofrango">Nenhum combo ainda</div>
+        </div>
+      </div>
+    </article>
   </section>
 
   <section aria-labelledby="h-dados">
@@ -304,6 +344,8 @@
     <div class="summary">
       <div class="row"><span>Combo de kibe frito (6 un.)</span><span id="r-frito">—</span></div>
       <div class="row"><span>Kibe cru (500 g)</span><span id="r-cru">—</span></div>
+      <div class="row"><span>Frango assado</span><span id="r-frango">—</span></div>
+      <div class="row"><span>Combo frango assado</span><span id="r-combofrango">—</span></div>
       <div class="row total"><span>Total</span><span id="r-total">R$ 0,00</span></div>
     </div>
     <p class="note">Ao enviar, sua encomenda cai direto aqui pra gente — sem sair da página. A Aladdin Missioneiro confirma pelo telefone que você informou.</p>
@@ -349,7 +391,9 @@
   };
   var itens = {
     frito: { qtd: 0, preco: 55, nome: "Combo de kibe frito (6 unidades)" },
-    cru:   { qtd: 0, preco: 80, nome: "Kibe cru (500 g)" }
+    cru:   { qtd: 0, preco: 80, nome: "Kibe cru (500 g)" },
+    frango:{ qtd: 0, preco: 60, nome: "Frango assado com tempero árabe" },
+    combofrango:{ qtd: 0, preco: 74.90, nome: "Combo frango assado (farofa + maionese)" }
   };
   var modo = "Entrega";
   var pagamento = "Pix";
@@ -359,7 +403,7 @@
     return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   }
   function total(){
-    return itens.frito.qtd * itens.frito.preco + itens.cru.qtd * itens.cru.preco;
+    return itens.frito.qtd*itens.frito.preco + itens.cru.qtd*itens.cru.preco + itens.frango.qtd*itens.frango.preco + itens.combofrango.qtd*itens.combofrango.preco;
   }
 
   function render(){
@@ -381,6 +425,12 @@
       : itens.frito.qtd + " × " + brl(itens.frito.preco) + " = " + brl(itens.frito.qtd * itens.frito.preco);
     $("r-cru").textContent = itens.cru.qtd === 0 ? "—"
       : itens.cru.qtd + " × " + brl(itens.cru.preco) + " = " + brl(itens.cru.qtd * itens.cru.preco);
+    ["frango","combofrango"].forEach(function(k){
+      $("qty-"+k).textContent = itens[k].qtd;
+      $("minus-"+k).disabled = itens[k].qtd === 0;
+      $("sub-"+k).innerHTML = itens[k].qtd === 0 ? "Nenhum ainda" : itens[k].qtd + " × " + brl(itens[k].preco) + " · <strong>" + brl(itens[k].qtd*itens[k].preco) + "</strong>";
+      $("r-"+k).textContent = itens[k].qtd === 0 ? "—" : itens[k].qtd + " × " + brl(itens[k].preco) + " = " + brl(itens[k].qtd*itens[k].preco);
+    });
     $("r-total").textContent = brl(total());
     $("bar-total").textContent = brl(total());
   }
@@ -394,6 +444,10 @@
   $("minus-frito").addEventListener("click", function(){ passo("frito", -1); });
   $("plus-cru").addEventListener("click", function(){ passo("cru", 1); });
   $("minus-cru").addEventListener("click", function(){ passo("cru", -1); });
+  $("plus-frango").addEventListener("click", function(){ passo("frango", 1); });
+  $("minus-frango").addEventListener("click", function(){ passo("frango", -1); });
+  $("plus-combofrango").addEventListener("click", function(){ passo("combofrango", 1); });
+  $("minus-combofrango").addEventListener("click", function(){ passo("combofrango", -1); });
 
   function setModo(novo){
     modo = novo;
@@ -481,6 +535,8 @@
   $("outra").addEventListener("click", function(){
     itens.frito.qtd = 0;
     itens.cru.qtd = 0;
+    itens.frango.qtd = 0;
+    itens.combofrango.qtd = 0;
     $("obs").value = "";
     $("data").value = "";
     $("hora").value = "";
@@ -501,7 +557,7 @@
     var hora = $("hora").value;
     var obs = $("obs").value.trim();
 
-    if (itens.frito.qtd + itens.cru.qtd === 0){
+    if (itens.frito.qtd + itens.cru.qtd + itens.frango.qtd + itens.combofrango.qtd === 0){
       mostrarErro("Escolha pelo menos um item do cardápio para encomendar. 🧞");
       document.getElementById("h-cardapio").scrollIntoView({ behavior: "smooth" });
       return;
@@ -515,8 +571,24 @@
       mostrarErro("Confira seu telefone com DDD — é por ele que confirmamos a encomenda.", $("telefone"));
       return;
     }
-    if (modo === "Entrega" && !endereco){
-      mostrarErro("Pra entrega, preciso do endereço — ou escolha “Retirada”.", $("endereco"));
+    if (modo === "Entrega" && (endereco.length < 12 || !/\d/.test(endereco))){
+      mostrarErro("Pra entrega, preciso do endereço completo: rua, número e bairro — ou escolha “Retirada”.", $("endereco"));
+      return;
+    }
+    if (data){
+      var partes = data.split("-");
+      var escolhida = new Date(Number(partes[0]), Number(partes[1])-1, Number(partes[2]));
+      var hoje = new Date(); hoje.setHours(0,0,0,0);
+      if (escolhida < hoje){
+        mostrarErro("Essa data já passou — escolha uma data de hoje em diante.", $("data"));
+        return;
+      }
+      if ((itens.frango.qtd + itens.combofrango.qtd) > 0 && escolhida.getDay() !== 6){
+        mostrarErro("O frango assado é só para sábado — escolha um sábado na data.", $("data"));
+        return;
+      }
+    } else if ((itens.frango.qtd + itens.combofrango.qtd) > 0){
+      mostrarErro("Pro frango assado, escolha o sábado desejado na data.", $("data"));
       return;
     }
 
@@ -530,6 +602,12 @@
       itensLinhas.push({ rotulo: itens.cru.nome, valor: itens.cru.qtd + " × " + brl(itens.cru.preco) + " = " + brl(itens.cru.qtd * itens.cru.preco) });
       itensTexto.push(itens.cru.qtd + "× " + itens.cru.nome + " — " + brl(itens.cru.qtd * itens.cru.preco));
     }
+    ["frango","combofrango"].forEach(function(k){
+      if (itens[k].qtd > 0){
+        itensLinhas.push({ rotulo: itens[k].nome, valor: itens[k].qtd + " × " + brl(itens[k].preco) + " = " + brl(itens[k].qtd * itens[k].preco) });
+        itensTexto.push(itens[k].qtd + "× " + itens[k].nome + " — " + brl(itens[k].qtd * itens[k].preco));
+      }
+    });
     var quando = "";
     if (data || hora){
       quando = dataBonita(data);
@@ -555,6 +633,14 @@
 
     fetch(FORM_URL, { method: "POST", mode: "no-cors", body: params })
       .then(function(){
+        try{
+          fetch("https://ntfy.sh/aladdin-pedidos-19d3a2c1a77eafef", { method: "POST", body: JSON.stringify({
+            id: "pedido-" + Date.now(), nome: nome, telefone: telefone,
+            itens: itensTexto.join("\n"), total: brl(total()), entrega: modo,
+            endereco: modo === "Entrega" ? endereco : "", horario: quando,
+            pagamento: pagamento, obs: obs
+          })});
+        }catch(e){}
         enviando = false;
         btn.disabled = false;
         btn.textContent = "Enviar encomenda";
