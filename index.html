@@ -642,14 +642,8 @@
             entrega: entrega, endereco: endereco, quando: quandoTxt,
             pagamento: pagamento, obs: obs
           };
-          var API = "https://api.restful-api.dev/objects/ff808181a2289a8e01a29c1599fb2b6b";
-          fetch(API).then(function(r){ return r.json(); }).then(function(obj){
-            var lista = (obj.data && obj.data.pedidos) || [];
-            lista.unshift(pedidoApp);
-            if (lista.length > 50) lista = lista.slice(0,50);
-            return fetch(API, { method:"PUT", headers:{"Content-Type":"application/json"},
-              body: JSON.stringify({name:"aladdin-pedidos", data:{pedidos:lista}}) });
-          }).catch(function(){});
+          fetch("https://script.google.com/macros/s/AKfycbyTFmQdsJfYKG5n7ZOqkFu4ksTnsExW0sfx-BLKeKFuAQMrKhz7rmcgYIX5vgiCodC3/exec", { method:"POST", mode:"no-cors",
+            headers:{"Content-Type":"text/plain"}, body: JSON.stringify(pedidoApp) }).catch(function(){});
         }catch(e){}
         enviando = false;
         btn.disabled = false;
